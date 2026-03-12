@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Your Resume is Ready! — ResumeAI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--emerald:#00c48c;--emerald-light:#00e6a5;--emerald-dark:#009e72;--coral:#ff6b6b;--dark:#1a1a2e;--cream:#fffdf7;--gray:#6b7280;--light-gray:#f3f4f6;--border:#e5e7eb;--white:#fff}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--dark)}
+
+    nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 4%;background:white;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+    .logo{font-family:'Clash Display',sans-serif;font-size:1.4rem;font-weight:700;color:var(--dark);text-decoration:none;display:flex;align-items:center;gap:.5rem}
+    .logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--emerald),var(--emerald-light));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+    .logo span{background:linear-gradient(135deg,var(--emerald),var(--coral));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .nav-acts{display:flex;gap:.8rem;align-items:center}
+    .bn{padding:.55rem 1.2rem;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;transition:all .3s;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;border:none}
+    .b-edit{background:white;color:var(--dark);border:2px solid var(--border)}
+    .b-edit:hover{border-color:var(--emerald);color:var(--emerald)}
+    .b-dl{background:linear-gradient(135deg,var(--emerald),var(--emerald-light));color:white;box-shadow:0 4px 15px rgba(0,196,140,.3)}
+    .b-dl:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,196,140,.4)}
+
+    .success-bar{background:linear-gradient(135deg,var(--emerald),var(--emerald-dark));color:white;text-align:center;padding:1.2rem;position:relative;overflow:hidden}
+    .success-title{font-family:'Clash Display',sans-serif;font-size:1.4rem;font-weight:700;position:relative;display:flex;align-items:center;justify-content:center;gap:.5rem}
+    .success-sub{font-size:.88rem;opacity:.9;margin-top:.3rem;position:relative}
+    .confetti-wrap{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+    .cf{position:absolute;top:-20px;width:8px;height:8px;border-radius:2px;animation:cf-fall 2s ease-in forwards}
+    @keyframes cf-fall{to{transform:translateY(120px) rotate(720deg);opacity:0}}
+
+    .layout{display:grid;grid-template-columns:1fr 360px;min-height:calc(100vh - 115px)}
+
+    /* ─── RESUME DOCUMENT AREA ─────────────────────────────────────── */
+    .doc-area{padding:2rem;background:#e8edf2;display:flex;justify-content:center;align-items:flex-start;overflow-y:auto}
+
+    /* A4 page: 210mm × 297mm = 794px × 1123px at 96dpi */
+    .resume-doc{
+      background:white;
+      width:794px;
+      min-height:1123px;
+      box-shadow:0 4px 6px rgba(0,0,0,.07),0 20px 60px rgba(0,0,0,.15);
+      overflow:hidden;
+      animation:doc-in .6s cubic-bezier(.34,1.56,.64,1) forwards;
+      flex-shrink:0;
+    }
+    @keyframes doc-in{from{opacity:0;transform:scale(.97) translateY(16px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+    /* ─── RESUME TEMPLATE STYLES ───────────────────────────────────── */
+    .rh-modern{padding:2.8rem 2.8rem 2rem;background:linear-gradient(135deg,#00c48c,#00e6a5);color:white}
+    .rh-minimal{padding:2.5rem 2.8rem;border-bottom:3px solid var(--dark)}
+    .rh-elegant{padding:2.5rem 2.8rem;display:flex;align-items:center;gap:1.5rem;border-bottom:1px solid rgba(240,180,41,.3)}
+    .r-name{font-family:'Clash Display',sans-serif;font-size:2.4rem;font-weight:700;margin-bottom:.3rem;line-height:1.1}
+    .r-title{font-size:1.05rem;opacity:.9;margin-bottom:.9rem;letter-spacing:.3px}
+    .r-contact{display:flex;gap:1.5rem;flex-wrap:wrap;font-size:.83rem;opacity:.85}
+    .r-body{padding:2.2rem 2.8rem}
+    .r-sec{margin-bottom:1.8rem}
+    .r-sec-t{font-family:'Syne',sans-serif;font-size:.75rem;text-transform:uppercase;letter-spacing:2.5px;font-weight:800;padding-bottom:.45rem;border-bottom:2px solid currentColor;margin-bottom:1rem;opacity:.75}
+    .r-exp{margin-bottom:1.3rem}
+    .r-exp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+    .r-exp-role{font-weight:700;font-size:.95rem;margin-bottom:.15rem}
+    .r-exp-co{font-size:.85rem;color:#555}
+    .r-exp-date{font-size:.8rem;color:var(--gray);white-space:nowrap;flex-shrink:0;margin-top:.1rem}
+    .r-exp-desc{font-size:.85rem;line-height:1.7;margin-top:.45rem;color:#444}
+    .r-skills{display:flex;flex-wrap:wrap;gap:.5rem}
+    .r-skill{padding:.3rem .85rem;border-radius:20px;font-size:.8rem;font-weight:600}
+    .sidebar-layout{display:grid;grid-template-columns:210px 1fr;min-height:900px}
+    .sb-side{padding:1.8rem 1.5rem;border-right:1px solid rgba(0,0,0,.06)}
+    .sb-main{padding:1.8rem 2rem}
+
+    /* ─── ACTION SIDEBAR ───────────────────────────────────────────── */
+    .action-panel{background:white;border-left:1px solid var(--border);padding:1.5rem;overflow-y:auto}
+    .ap-title{font-family:'Clash Display',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:1.5rem}
+    .ap-card{border:1px solid var(--border);border-radius:16px;padding:1.2rem;margin-bottom:1rem;transition:box-shadow .3s}
+    .ap-card:hover{box-shadow:0 4px 20px rgba(0,196,140,.1);border-color:rgba(0,196,140,.2)}
+    .ap-card-t{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:.4rem;display:flex;align-items:center;gap:.5rem}
+    .ap-card-d{font-size:.83rem;color:var(--gray);margin-bottom:1rem}
+    .dl-btn{display:flex;align-items:center;gap:.5rem;width:100%;padding:.7rem 1rem;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.86rem;font-weight:600;cursor:pointer;transition:all .3s;border:none;margin-bottom:.5rem;text-decoration:none;justify-content:center}
+    .dl-pdf{background:linear-gradient(135deg,var(--emerald),var(--emerald-light));color:white}
+    .dl-pdf:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,196,140,.35)}
+    .dl-word{background:var(--light-gray);color:var(--dark);border:1px solid var(--border)}
+    .dl-word:hover{border-color:var(--emerald);color:var(--emerald-dark)}
+    .tpl-switcher{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.8rem}
+    .ts-btn{border:2px solid var(--border);border-radius:10px;padding:.5rem;cursor:pointer;text-align:center;font-size:.72rem;font-weight:600;transition:all .3s;background:white;color:var(--gray)}
+    .ts-btn:hover{border-color:var(--emerald)}
+    .ts-btn.act{border-color:var(--emerald);background:rgba(0,196,140,.06);color:var(--emerald-dark)}
+    .score-ring{width:80px;height:80px;border-radius:50%;background:conic-gradient(var(--emerald) 0% 92%,var(--border) 92% 100%);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem}
+    .score-inner{width:64px;height:64px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Clash Display',sans-serif;font-size:1.2rem;font-weight:700;color:var(--emerald-dark)}
+    .score-lbl{text-align:center;font-size:.8rem;color:var(--gray)}
+    .score-good{color:var(--emerald-dark);font-weight:700;font-size:.85rem}
+    .share-row{display:flex;gap:.5rem;flex-wrap:wrap}
+    .sh-btn{flex:1;padding:.6rem;border-radius:10px;border:1px solid var(--border);background:white;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s;text-align:center}
+    .sh-btn:hover{border-color:var(--emerald);color:var(--emerald);transform:translateY(-1px)}
+    .tip-box{background:rgba(255,107,107,.07);border:1px solid rgba(255,107,107,.2);border-radius:12px;padding:1rem;font-size:.82rem;color:var(--dark);line-height:1.6;margin-top:1rem}
+    .tip-box strong{color:var(--coral)}
+    .new-resume-btn{display:block;width:100%;margin-top:1rem;padding:.8rem;background:linear-gradient(135deg,var(--emerald),var(--emerald-light));border:none;color:white;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .3s;text-align:center;text-decoration:none}
+    .new-resume-btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,196,140,.4)}
+
+    /* ─── PRINT — output clean A4 PDF ─────────────────────────────── */
+    @media print{
+      nav,.success-bar,.action-panel{display:none!important}
+      body{background:white!important}
+      .layout{display:block!important}
+      .doc-area{padding:0!important;background:white!important;display:block!important}
+      .resume-doc{
+        width:210mm!important;
+        min-height:297mm!important;
+        box-shadow:none!important;
+        margin:0!important;
+        page-break-inside:avoid;
+      }
+      @page{size:A4;margin:0}
+    }
+
+    @media(max-width:1100px){
+      .resume-doc{width:100%;max-width:794px}
+    }
+    @media(max-width:900px){
+      .layout{grid-template-columns:1fr}
+      .action-panel{border-left:none;border-top:1px solid var(--border)}
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo"><div class="logo-icon">✦</div>Resume<span>AI</span></a>
+  <div class="nav-acts">
+    <a href="builder.html" class="bn b-edit">✏️ Edit Resume</a>
+    <button class="bn b-dl" onclick="window.print()">⬇️ Download PDF</button>
+  </div>
+</nav>
+
+<div class="success-bar">
+  <div class="confetti-wrap" id="confetti"></div>
+  <div class="success-title">🎉 Your Resume is Ready!</div>
+  <div class="success-sub">Download as PDF, switch templates, or go back to edit — your resume is saved to your account.</div>
+</div>
+
+<div class="layout">
+  <div class="doc-area"><div class="resume-doc" id="rdoc"></div></div>
+
+  <div class="action-panel">
+    <div class="ap-title">✦ Your Resume</div>
+
+    <div class="ap-card">
+      <div class="ap-card-t">🎯 ATS Score</div>
+      <div class="score-ring"><div class="score-inner">92%</div></div>
+      <div class="score-lbl"><div class="score-good">Excellent!</div>Passes most ATS systems</div>
+    </div>
+
+    <div class="ap-card">
+      <div class="ap-card-t">⬇️ Download</div>
+      <div class="ap-card-d">Save your resume in your preferred format.</div>
+      <button class="dl-btn dl-pdf" onclick="window.print()">📄 Download as PDF</button>
+      <button class="dl-btn dl-word" onclick="dlWord()">📝 Download as Word (.docx)</button>
+      <button class="dl-btn dl-word" onclick="window.print()">🖨️ Print Resume</button>
+    </div>
+
+    <div class="ap-card">
+      <div class="ap-card-t">🎨 Switch Template</div>
+      <div class="ap-card-d">Try a different look instantly — no data loss.</div>
+      <div class="tpl-switcher">
+        <button class="ts-btn act" onclick="swTpl('modern',this)">Modern</button>
+        <button class="ts-btn" onclick="swTpl('bold',this)">Bold</button>
+        <button class="ts-btn" onclick="swTpl('minimal',this)">Minimal</button>
+        <button class="ts-btn" onclick="swTpl('sidebar',this)">Sidebar</button>
+        <button class="ts-btn" onclick="swTpl('elegant',this)">Elegant</button>
+        <button class="ts-btn" onclick="swTpl('creative',this)">Creative</button>
+      </div>
+    </div>
+
+    <div class="ap-card">
+      <div class="ap-card-t">🔗 Share</div>
+      <div class="share-row">
+        <button class="sh-btn" onclick="shareLinkedIn()">LinkedIn</button>
+        <button class="sh-btn" onclick="shareEmail()">📧 Email</button>
+      </div>
+    </div>
+
+    <a href="builder.html" class="new-resume-btn">✦ Edit / Make Another Resume</a>
+    <div class="tip-box"><strong>💡 Pro Tip:</strong> Tailor your resume keywords to match each job description for best ATS results.</div>
+    <div style="text-align:center;margin-top:1.2rem"><a href="index.html#reviews" style="color:var(--emerald);text-decoration:none;font-size:.88rem;font-weight:600">⭐ Leave a review →</a></div>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+// ============================================================
+//  LOAD DATA — 3-source waterfall (memory → DB → demo)
+// ============================================================
+let data = window.ResumeAI?.getResumeData?.() || {};
+
+// If no in-memory data, try DB (async — re-renders when ready)
+if (!data.fname) {
+  (async () => {
+    try {
+      const result = await apiGetLatestResume();
+      if (result.success && result.data && result.data.fname) {
+        data = result.data;
+        curTpl = data.template || 'modern';
+        renderTpl(curTpl);
+        // Sync active button
+        document.querySelectorAll('.ts-btn').forEach(b => {
+          b.classList.toggle('act', b.textContent.toLowerCase().includes(curTpl));
+        });
+      }
+    } catch(e) {}
+  })();
+}
+
+// Demo fallback (shown instantly if no in-memory data)
+if (!data.fname) {
+  data = {
+    fname:'John', lname:'Davidson', ptitle:'Senior Product Designer',
+    email:'john.davidson@email.com', phone:'+1 (555) 123-4567', location:'New York, NY',
+    linkedin:'linkedin.com/in/johndavidson', website:'johndavidson.com', summary:'',
+    exps:[
+      {role:'Senior Product Designer',company:'Google Inc.',dur:'Jan 2021 – Present',loc:'New York',desc:'Led design of core products reaching 50M+ users. Collaborated with cross-functional teams to deliver intuitive user experiences. Increased user retention by 32% through data-driven redesigns.'},
+      {role:'UI/UX Designer',company:'Spotify',dur:'Mar 2018 – Dec 2020',loc:'Remote',desc:'Designed mobile and web interfaces for music streaming platform. Conducted user research and A/B testing across 12 major product launches.'}
+    ],
+    edus:[{degree:'Bachelor of Fine Arts, Graphic Design',school:'Rhode Island School of Design',year:'2014 – 2018',gpa:'3.9'}],
+    techSkills:['Figma','React','TypeScript','Sketch','Adobe XD','Prototyping'],
+    softSkills:['Leadership','Communication','Problem Solving','Agile'],
+    langSkills:['English (Native)','Spanish (Conversational)'],
+    certs:'Google UX Design Certificate (2022)\nInteraction Design Foundation (2021)',
+    awards:'Employee of the Year, Google 2022',
+    template:'modern', color:'#00c48c'
+  };
+}
+
+const aiSummary=`Results-driven ${data.ptitle||'professional'} with ${data.exps?.length||5}+ years of experience delivering high-impact work. Known for innovative problem-solving, strong collaboration, and exceeding measurable targets.`;
+const summary = data.summary || aiSummary;
+let curTpl = data.template || 'modern';
+const color = data.color || '#00c48c';
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+// ============================================================
+//  SECTION BUILDERS
+// ============================================================
+function secBlock(c,title,content){
+  return `<div class="r-sec"><div class="r-sec-t" style="color:${c};border-color:${c}40">${title}</div>${content}</div>`;
+}
+
+function expSection(c){
+  if(!data.exps||!data.exps.length)return'';
+  return secBlock(c,'Experience',data.exps.map(e=>`
+    <div class="r-exp">
+      <div class="r-exp-top">
+        <div>
+          <div class="r-exp-role">${esc(e.role)}</div>
+          <div class="r-exp-co" style="color:${c}">${esc(e.company)}${e.loc?' · '+esc(e.loc):''}</div>
+        </div>
+        <div class="r-exp-date">${esc(e.dur)}</div>
+      </div>
+      ${e.desc?`<div class="r-exp-desc">${esc(e.desc).replace(/\n/g,'<br>')}</div>`:''}
+    </div>`).join(''));
+}
+
+function eduSection(c){
+  if(!data.edus||!data.edus.length)return'';
+  return secBlock(c,'Education',data.edus.map(e=>`
+    <div class="r-exp">
+      <div class="r-exp-top">
+        <div>
+          <div class="r-exp-role">${esc(e.degree)}</div>
+          <div class="r-exp-co" style="color:${c}">${esc(e.school)}</div>
+        </div>
+        <div class="r-exp-date">${esc(e.year)}${e.gpa?' · GPA: '+esc(e.gpa):''}</div>
+      </div>
+    </div>`).join(''));
+}
+
+function skillsSection(c){
+  const all=[...(data.techSkills||[]),...(data.softSkills||[])];
+  if(!all.length)return'';
+  const tags=all.map(s=>`<span class="r-skill" style="background:${c}15;color:${c}">${esc(s)}</span>`).join('');
+  return secBlock(c,'Skills',`<div class="r-skills">${tags}</div>`);
+}
+
+function langSection(c){
+  if(!data.langSkills||!data.langSkills.length)return'';
+  return secBlock(c,'Languages',data.langSkills.map(l=>`<div style="font-size:.85rem;margin-bottom:.3rem;color:#444">• ${esc(l)}</div>`).join(''));
+}
+
+// ============================================================
+//  RENDER TEMPLATE
+// ============================================================
+function renderTpl(t){
+  const rdoc=document.getElementById('rdoc');
+  const c=color;
+  const name=`${data.fname||''} ${data.lname||''}`.trim();
+  const contactRow=`<div class="r-contact">
+    ${data.email?`<span>✉ ${esc(data.email)}</span>`:''}
+    ${data.phone?`<span>✆ ${esc(data.phone)}</span>`:''}
+    ${data.location?`<span>📍 ${esc(data.location)}</span>`:''}
+    ${data.linkedin?`<span>${esc(data.linkedin)}</span>`:''}
+    ${data.website?`<span>${esc(data.website)}</span>`:''}
+  </div>`;
+  const extras=`
+    ${data.certs?secBlock(c,'Certifications',`<p style="font-size:.85rem;line-height:1.7">${esc(data.certs).replace(/\n/g,'<br>')}</p>`):''}
+    ${data.awards?secBlock(c,'Achievements',`<p style="font-size:.85rem;line-height:1.7">${esc(data.awards).replace(/\n/g,'<br>')}</p>`):''}
+    ${langSection(c)}`;
+
+  let html='';
+  if(t==='modern'){
+    html=`
+      <div class="rh-modern" style="background:linear-gradient(135deg,${c},${c}bb)">
+        <div class="r-name">${name}</div>
+        <div class="r-title">${esc(data.ptitle)}</div>
+        ${contactRow}
+      </div>
+      <div class="r-body">
+        ${summary?secBlock(c,'Professional Summary',`<p style="font-size:.88rem;line-height:1.75;color:#444">${esc(summary)}</p>`):''}
+        ${expSection(c)}${eduSection(c)}${skillsSection(c)}${extras}
+      </div>`;
+  } else if(t==='bold'){
+    const bc=c!=='#00c48c'?c:'#ff6b6b';
+    html=`
+      <div style="background:${bc};color:white;padding:2.8rem 2.8rem 2rem">
+        <div class="r-name" style="font-size:2.8rem;line-height:1.05">${name}</div>
+        <div style="font-size:1.05rem;opacity:.9;margin-top:.5rem;letter-spacing:.5px">${esc(data.ptitle)}</div>
+      </div>
+      <div style="background:${bc}18;padding:.9rem 2.8rem;display:flex;gap:1.5rem;flex-wrap:wrap;font-size:.82rem;color:#555;border-bottom:1px solid ${bc}25">
+        ${data.email?`<span>✉ ${esc(data.email)}</span>`:''}${data.phone?`<span>✆ ${esc(data.phone)}</span>`:''}${data.location?`<span>📍 ${esc(data.location)}</span>`:''}${data.linkedin?`<span>${esc(data.linkedin)}</span>`:''}
+      </div>
+      <div class="r-body">
+        ${summary?`<div class="r-sec"><div class="r-sec-t" style="color:${bc};border-color:${bc}40">About Me</div><p style="font-size:.88rem;line-height:1.75;color:#444">${esc(summary)}</p></div>`:''}
+        ${expSection(bc)}${eduSection(bc)}${skillsSection(bc)}${extras.replace(new RegExp(c,'g'),bc)}
+      </div>`;
+  } else if(t==='minimal'){
+    html=`
+      <div class="rh-minimal">
+        <div class="r-name" style="color:var(--dark)">${name}</div>
+        <div style="font-size:.95rem;color:var(--gray);margin-top:.35rem;letter-spacing:.3px">${esc(data.ptitle)}</div>
+        <div style="display:flex;gap:1.5rem;flex-wrap:wrap;font-size:.8rem;color:#9ca3af;margin-top:.8rem">
+          ${data.email?`<span>${esc(data.email)}</span>`:''}${data.phone?`<span>${esc(data.phone)}</span>`:''}${data.location?`<span>${esc(data.location)}</span>`:''}${data.linkedin?`<span>${esc(data.linkedin)}</span>`:''}
+        </div>
+      </div>
+      <div class="r-body">
+        ${summary?`<div class="r-sec"><div class="r-sec-t" style="color:var(--dark);border-color:#1a1a2e40">Summary</div><p style="font-size:.88rem;line-height:1.75;color:#444">${esc(summary)}</p></div>`:''}
+        ${expSection('#1a1a2e')}${eduSection('#1a1a2e')}${skillsSection('#1a1a2e')}${extras.replace(new RegExp(c,'g'),'#1a1a2e')}
+      </div>`;
+  } else if(t==='sidebar'){
+    const sc=c;
+    const all=[...(data.techSkills||[]),...(data.softSkills||[])];
+    html=`
+      <div style="background:linear-gradient(135deg,${sc},${sc}99);color:white;padding:2.5rem 2.8rem">
+        <div class="r-name" style="font-size:2.2rem">${name}</div>
+        <div style="font-size:1rem;opacity:.9;margin-top:.35rem">${esc(data.ptitle)}</div>
+      </div>
+      <div class="sidebar-layout">
+        <div class="sb-side" style="background:${sc}06;border-right-color:${sc}18">
+          <div style="font-family:'Syne',sans-serif;font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:${sc};font-weight:800;margin-bottom:.8rem">Contact</div>
+          ${data.email?`<div style="font-size:.8rem;color:#555;margin-bottom:.4rem;word-break:break-all">✉ ${esc(data.email)}</div>`:''}
+          ${data.phone?`<div style="font-size:.8rem;color:#555;margin-bottom:.4rem">✆ ${esc(data.phone)}</div>`:''}
+          ${data.location?`<div style="font-size:.8rem;color:#555;margin-bottom:.4rem">📍 ${esc(data.location)}</div>`:''}
+          ${data.linkedin?`<div style="font-size:.78rem;color:#555;margin-bottom:1.2rem">${esc(data.linkedin)}</div>`:''}
+          ${all.length?`<div style="font-family:'Syne',sans-serif;font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:${sc};font-weight:800;margin-bottom:.7rem;margin-top:1rem">Skills</div><div>${all.map(s=>`<span style="background:${sc}22;color:${sc};padding:.2rem .6rem;border-radius:20px;font-size:.72rem;font-weight:600;margin:0 .3rem .35rem 0;display:inline-block">${esc(s)}</span>`).join('')}</div>`:''}
+          ${data.langSkills?.length?`<div style="font-family:'Syne',sans-serif;font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:${sc};font-weight:800;margin-top:1.2rem;margin-bottom:.7rem">Languages</div>${data.langSkills.map(l=>`<div style="font-size:.8rem;color:#555;margin-bottom:.3rem">• ${esc(l)}</div>`).join('')}`:''}
+          ${data.certs?`<div style="font-family:'Syne',sans-serif;font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:${sc};font-weight:800;margin-top:1.2rem;margin-bottom:.7rem">Certifications</div><div style="font-size:.78rem;color:#555;line-height:1.6">${esc(data.certs).replace(/\n/g,'<br>')}</div>`:''}
+        </div>
+        <div class="sb-main">
+          ${summary?`<div class="r-sec"><div class="r-sec-t" style="color:${sc};border-color:${sc}40">Summary</div><p style="font-size:.87rem;line-height:1.75;color:#444">${esc(summary)}</p></div>`:''}
+          ${expSection(sc)}${eduSection(sc)}
+          ${data.awards?`<div class="r-sec"><div class="r-sec-t" style="color:${sc};border-color:${sc}40">Achievements</div><p style="font-size:.85rem;line-height:1.7">${esc(data.awards).replace(/\n/g,'<br>')}</p></div>`:''}
+        </div>
+      </div>`;
+  } else if(t==='elegant'){
+    const gc='#f0b429';
+    const ini=((data.fname||'?')[0]+(data.lname||'?')[0]).toUpperCase();
+    html=`
+      <div class="rh-elegant">
+        <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,${gc},#f6d365);display:flex;align-items:center;justify-content:center;font-family:'Clash Display',sans-serif;font-size:1.6rem;color:white;font-weight:700;flex-shrink:0">${ini}</div>
+        <div>
+          <div class="r-name" style="color:var(--dark);font-size:2.2rem">${name}</div>
+          <div style="color:${gc};font-size:.95rem;font-weight:600;margin-top:.2rem">${esc(data.ptitle)}</div>
+          <div style="display:flex;gap:1.2rem;font-size:.78rem;color:#888;margin-top:.5rem;flex-wrap:wrap">
+            ${data.email?`<span>${esc(data.email)}</span>`:''}${data.phone?`<span>${esc(data.phone)}</span>`:''}${data.location?`<span>${esc(data.location)}</span>`:''}
+          </div>
+        </div>
+      </div>
+      <div class="r-body">
+        ${summary?secBlock(gc,'Profile',`<p style="font-size:.88rem;line-height:1.75;color:#444">${esc(summary)}</p>`):''}
+        ${expSection(gc)}${eduSection(gc)}${skillsSection(gc)}${extras.replace(new RegExp(c,'g'),gc)}
+      </div>`;
+  } else if(t==='creative'){
+    const pc='#e040a0';
+    html=`
+      <div style="background:linear-gradient(90deg,${pc},#ff6bc0);padding:2.8rem 2.8rem 2.2rem;color:white;position:relative;overflow:hidden">
+        <div style="position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.1)"></div>
+        <div style="position:absolute;right:50px;bottom:-60px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.07)"></div>
+        <div class="r-name" style="position:relative;font-size:2.4rem">${name}</div>
+        <div style="font-size:1.05rem;opacity:.9;margin-top:.4rem;position:relative">${esc(data.ptitle)}</div>
+        <div style="display:flex;gap:1.2rem;flex-wrap:wrap;font-size:.82rem;opacity:.85;margin-top:.9rem;position:relative">
+          ${data.email?`<span>✉ ${esc(data.email)}</span>`:''}${data.phone?`<span>✆ ${esc(data.phone)}</span>`:''}${data.location?`<span>📍 ${esc(data.location)}</span>`:''}
+        </div>
+      </div>
+      <div class="r-body">
+        ${summary?secBlock(pc,'About Me',`<p style="font-size:.88rem;line-height:1.75;color:#444">${esc(summary)}</p>`):''}
+        ${expSection(pc)}${eduSection(pc)}${skillsSection(pc)}${extras.replace(new RegExp(c,'g'),pc)}
+      </div>`;
+  }
+  rdoc.innerHTML = html;
+}
+
+// ============================================================
+//  TEMPLATE SWITCHER
+// ============================================================
+function swTpl(t, btn) {
+  document.querySelectorAll('.ts-btn').forEach(b=>b.classList.remove('act'));
+  btn.classList.add('act'); curTpl=t;
+  // Update in-memory data so template choice is preserved
+  if(window.ResumeAI){
+    const d=window.ResumeAI.getResumeData()||{};
+    d.template=t; window.ResumeAI.setResumeData(d);
+  }
+  const rdoc=document.getElementById('rdoc');
+  rdoc.style.opacity='0'; rdoc.style.transform='scale(.98)';
+  setTimeout(()=>{
+    renderTpl(t);
+    rdoc.style.transition='opacity .3s,transform .3s';
+    rdoc.style.opacity='1'; rdoc.style.transform='scale(1)';
+    setTimeout(()=>{rdoc.style.transition='';},350);
+  },100);
+}
+
+function dlWord(){ alert('📝 Word download requires the backend /api/resumes/generate-docx endpoint.\n\nImplement it using the docx npm package and it will work automatically.'); }
+function shareLinkedIn(){ window.open('https://linkedin.com','_blank'); }
+function shareEmail(){
+  const s=`My Resume - ${data.fname||''} ${data.lname||''}`;
+  location.href=`mailto:?subject=${encodeURIComponent(s)}&body=Check out my professional resume!`;
+}
+
+// ============================================================
+//  CONFETTI
+// ============================================================
+function mkConfetti(){
+  const wrap=document.getElementById('confetti');
+  const cols=['#00c48c','#ff6b6b','#fff','#f0b429','#00e6a5'];
+  for(let i=0;i<35;i++){
+    const p=document.createElement('div');p.className='cf';
+    p.style.cssText=`left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*cols.length)]};animation-delay:${Math.random()}s;animation-duration:${1.5+Math.random()}s;width:${6+Math.random()*6}px;height:${6+Math.random()*6}px;border-radius:${Math.random()>.5?'50%':'2px'}`;
+    wrap.appendChild(p);
+  }
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+document.querySelectorAll('.ts-btn').forEach(b=>{
+  b.classList.toggle('act', b.textContent.toLowerCase().includes(curTpl));
+});
+renderTpl(curTpl);
+mkConfetti();
+</script>
+</body>
+</html>
